@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+@theme {
+  --color-background: #faf8f3;
+  --color-foreground: #29272c;
+  --color-card: #f1eee7;
+  --color-border: rgb(41 39 44 / 0.14);
+  --color-ring: #a994dc;
+}
+
+@layer base {
+  :root {
+    --color-ivory: #faf8f3;
+    --color-cream: #f1eee7;
+    --color-lavender: #c9b8f0;
+    --color-violet: #a994dc;
+    --color-sage: #c5d2b9;
+    --color-rose: #e9c6cd;
+    --color-pink: #f5dfe4;
+    --color-butter: #f1e7b9;
+    --color-charcoal: #29272c;
+    --color-muted: #4a4650;
+  }
+
+  html {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--color-ivory);
+    color: var(--color-charcoal);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: rgba(201, 184, 240, 0.55);
+    color: #29272c;
+  }
+}
+
+.font-editorial {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.font-sans-display {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+.font-mono-tabular {
+  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Subtle paper grain overlay using inline SVG noise */
+.bg-paper-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
