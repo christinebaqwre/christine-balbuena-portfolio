@@ -1,10 +1,57 @@
 import { motion, useReducedMotion } from 'motion/react';
 import { Eye, Trophy } from 'lucide-react';
 import { portfolioConfig, type ProjectItem } from '../config/portfolioData';
+import { portfolioEase } from '../lib/motion';
 
 interface FeaturedAwardSectionProps {
   onViewProject: (project: ProjectItem) => void;
 }
+
+const awardCardVariants = {
+  hidden: { opacity: 0, y: 22, scale: 0.985 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: {
+      duration: 0.62,
+      ease: portfolioEase,
+      delayChildren: 0.08,
+      staggerChildren: 0.1,
+    },
+  },
+};
+
+const awardStaggerVariants = {
+  hidden: {},
+  visible: {
+    transition: {
+      delayChildren: 0.05,
+      staggerChildren: 0.08,
+    },
+  },
+};
+
+const awardItemVariants = {
+  hidden: { opacity: 0, y: 12 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.46, ease: portfolioEase },
+  },
+};
+
+const awardSealVariants = {
+  hidden: { opacity: 0, scale: 0.82, rotate: -8 },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    rotate: 0,
+    transition: { duration: 0.68, delay: 0.06, ease: portfolioEase },
+  },
+};
+
+const staticVariants = { hidden: {}, visible: {} };
 
 function LaurelTrophyCrest() {
   return (
@@ -59,6 +106,10 @@ export function FeaturedAwardSection({ onViewProject }: FeaturedAwardSectionProp
   const prefersReduced = useReducedMotion();
   const award = portfolioConfig.featuredAward;
   const nutriTrackProject = portfolioConfig.projects.items[0];
+  const cardVariants = prefersReduced ? staticVariants : awardCardVariants;
+  const staggerVariants = prefersReduced ? staticVariants : awardStaggerVariants;
+  const itemVariants = prefersReduced ? staticVariants : awardItemVariants;
+  const sealVariants = prefersReduced ? staticVariants : awardSealVariants;
 
   return (
     <section
@@ -68,10 +119,10 @@ export function FeaturedAwardSection({ onViewProject }: FeaturedAwardSectionProp
     >
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
         <motion.div
-          initial={prefersReduced ? false : { opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          variants={cardVariants}
+          initial={prefersReduced ? false : 'hidden'}
+          whileInView="visible"
           viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
           className="relative rounded-2xl border border-[#8A6A24]/30 bg-linear-to-br from-[#FBF7EB] via-[#FAF8F3] to-[#F3EDE0] p-6 sm:p-8 lg:p-11 shadow-[0_18px_48px_-32px_rgba(41,39,44,0.22)]"
         >
           {/* Subtle architectural corner marks */}
@@ -84,10 +135,13 @@ export function FeaturedAwardSection({ onViewProject }: FeaturedAwardSectionProp
             className="pointer-events-none absolute -bottom-1 -right-1 w-3.5 h-3.5 border-r-2 border-b-2 border-[#8A6A24]/65 rounded-br-xs"
           />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          <motion.div
+            variants={staggerVariants}
+            className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center"
+          >
             {/* Primary Award Typography & Project Connection */}
-            <div className="lg:col-span-8 space-y-5">
-              <div className="flex flex-wrap items-center gap-3 text-sm font-semibold text-[#5C410C]">
+            <motion.div variants={staggerVariants} className="lg:col-span-8 space-y-5">
+              <motion.div variants={itemVariants} className="flex flex-wrap items-center gap-3 text-sm font-semibold text-[#5C410C]">
                 <span className="inline-flex items-center gap-2 uppercase tracking-[0.12em]">
                   <Trophy className="w-4 h-4 text-[#8A6A24]" aria-hidden="true" />
                   <span>{award.sectionLabel}</span>
@@ -96,9 +150,9 @@ export function FeaturedAwardSection({ onViewProject }: FeaturedAwardSectionProp
                   ·
                 </span>
                 <span className="text-[#4A4650]">{award.eventLabel}</span>
-              </div>
+              </motion.div>
 
-              <div className="space-y-3">
+              <motion.div variants={itemVariants} className="space-y-3">
                 <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
                   <h2
                     id="featured-award-heading"
@@ -114,14 +168,14 @@ export function FeaturedAwardSection({ onViewProject }: FeaturedAwardSectionProp
                 <p className="font-sans-display font-bold text-lg sm:text-[1.35rem] leading-snug text-[#29272C] max-w-3xl text-balance">
                   {award.projectTitle}
                 </p>
-              </div>
+              </motion.div>
 
-              <p className="text-base sm:text-[17px] leading-relaxed text-[#3B3741] max-w-2xl">
+              <motion.p variants={itemVariants} className="text-base sm:text-[17px] leading-relaxed text-[#3B3741] max-w-2xl">
                 {award.recognition}
-              </p>
+              </motion.p>
 
               {nutriTrackProject && (
-                <div className="pt-1 flex flex-wrap items-center gap-3">
+                <motion.div variants={itemVariants} className="pt-1 flex flex-wrap items-center gap-3">
                   <button
                     type="button"
                     onClick={() => onViewProject(nutriTrackProject)}
@@ -130,17 +184,23 @@ export function FeaturedAwardSection({ onViewProject }: FeaturedAwardSectionProp
                     <Eye className="w-4 h-4 text-[#E6C97A]" aria-hidden="true" />
                     <span>Explore NutriTrack</span>
                   </button>
-                </div>
+                </motion.div>
               )}
-            </div>
+            </motion.div>
 
             {/* Right Column: Restrained Metallic Award Seal & Summary */}
-            <div className="lg:col-span-4 lg:border-l lg:border-[#8A6A24]/25 lg:pl-9 pt-6 lg:pt-0 border-t lg:border-t-0 border-[#8A6A24]/20 flex flex-row lg:flex-col items-center lg:items-start gap-5">
-              <div className="w-20 h-20 sm:w-22 sm:h-22 rounded-2xl bg-[#F6ECCB]/75 border border-[#8A6A24]/35 flex items-center justify-center shrink-0 shadow-xs">
+            <motion.div
+              variants={staggerVariants}
+              className="lg:col-span-4 lg:border-l lg:border-[#8A6A24]/25 lg:pl-9 pt-6 lg:pt-0 border-t lg:border-t-0 border-[#8A6A24]/20 flex flex-row lg:flex-col items-center lg:items-start gap-5"
+            >
+              <motion.div
+                variants={sealVariants}
+                className="w-20 h-20 sm:w-22 sm:h-22 rounded-2xl bg-[#F6ECCB]/75 border border-[#8A6A24]/35 flex items-center justify-center shrink-0 shadow-xs"
+              >
                 <LaurelTrophyCrest />
-              </div>
+              </motion.div>
 
-              <div className="space-y-1.5 min-w-0">
+              <motion.div variants={itemVariants} className="space-y-1.5 min-w-0">
                 <p className="font-mono-tabular text-sm font-semibold uppercase tracking-[0.1em] text-[#5C410C]">
                   {award.eventLabel}
                 </p>
@@ -150,9 +210,9 @@ export function FeaturedAwardSection({ onViewProject }: FeaturedAwardSectionProp
                 <p className="text-sm sm:text-[15px] font-medium text-[#4A4650] leading-snug">
                   BS Information Systems Capstone Project
                 </p>
-              </div>
-            </div>
-          </div>
+              </motion.div>
+            </motion.div>
+          </motion.div>
         </motion.div>
       </div>
     </section>

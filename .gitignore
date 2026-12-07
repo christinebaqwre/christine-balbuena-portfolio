@@ -2,6 +2,7 @@ node_modules/
 build/
 dist/
 coverage/
+.firebase/
 .aistudio/
 .DS_Store
 *.log

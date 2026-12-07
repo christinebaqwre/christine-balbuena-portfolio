@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, Check, Copy, Mail, Send } from 'lucide-react';
 import { portfolioConfig } from '../config/portfolioData';
+import { portfolioEase, riseReveal, staggerReveal } from '../lib/motion';
 
 interface FormValues {
   fullName: string;
@@ -128,14 +129,14 @@ export function ContactSection() {
     >
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
         <motion.div
-          initial={prefersReduced ? false : { opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          variants={staggerReveal}
+          initial={prefersReduced ? false : 'hidden'}
+          whileInView="visible"
           viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
           className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start"
         >
           {/* Left Column: Direct Invitation & Links */}
-          <div className="lg:col-span-5 space-y-8 min-w-0">
+          <motion.div variants={riseReveal} className="lg:col-span-5 space-y-8 min-w-0">
             <div className="space-y-4">
               <div className="flex items-center gap-3">
                 <span className="font-mono-tabular text-sm font-semibold text-[#4A4650]">
@@ -232,13 +233,21 @@ export function ContactSection() {
                 ),
               )}
             </div>
-          </div>
+          </motion.div>
 
           {/* Right Column: Validated Message Form */}
-          <div className="lg:col-span-7 min-w-0">
+          <motion.div variants={riseReveal} className="lg:col-span-7 min-w-0">
             <div className="rounded-xl bg-[#FAF8F3] border border-[#29272C]/15 p-5 sm:p-9">
+              <AnimatePresence mode="wait" initial={false}>
               {preparedDraft ? (
-                <div className="space-y-6">
+                <motion.div
+                  key="message-draft"
+                  initial={prefersReduced ? false : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={prefersReduced ? undefined : { opacity: 0, y: -6 }}
+                  transition={{ duration: 0.28, ease: portfolioEase }}
+                  className="space-y-6"
+                >
                   <div className="p-5 rounded-xl bg-[#C5D2B9]/55 border border-[#29272C]/15">
                     <p className="text-sm font-semibold uppercase tracking-wider text-[#29272C]">
                       Message Draft Ready
@@ -306,20 +315,29 @@ export function ContactSection() {
                       Edit Message
                     </button>
                   </div>
-                </div>
+                </motion.div>
               ) : (
-                <form onSubmit={handleSubmit} noValidate className="space-y-5">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2 pb-4 border-b border-[#29272C]/12">
+                <motion.form
+                  key="contact-form"
+                  onSubmit={handleSubmit}
+                  noValidate
+                  variants={staggerReveal}
+                  initial={prefersReduced ? false : 'hidden'}
+                  whileInView="visible"
+                  viewport={{ once: true, amount: 0.1 }}
+                  className="space-y-5"
+                >
+                  <motion.div variants={riseReveal} className="flex flex-wrap items-baseline justify-between gap-2 pb-4 border-b border-[#29272C]/12">
                     <h3 className="font-sans-display font-bold text-xl sm:text-2xl text-[#29272C]">
                       Send a Message
                     </h3>
                     <span className="text-sm font-medium text-[#4A4650]">
                       All fields required
                     </span>
-                  </div>
+                  </motion.div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <div className="min-w-0">
+                  <motion.div variants={staggerReveal} className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <motion.div variants={riseReveal} className="min-w-0">
                       <label
                         htmlFor="contact-fullname"
                         className="block text-sm font-semibold text-[#29272C] mb-2"
@@ -343,13 +361,13 @@ export function ContactSection() {
                         }`}
                       />
                       {errors.fullName && (
-                        <p id="error-fullname" className="text-sm font-medium text-[#922940] mt-1.5">
+                        <motion.p initial={prefersReduced ? false : { opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: prefersReduced ? 0 : 0.18 }} id="error-fullname" className="text-sm font-medium text-[#922940] mt-1.5">
                           {errors.fullName}
-                        </p>
+                        </motion.p>
                       )}
-                    </div>
+                    </motion.div>
 
-                    <div className="min-w-0">
+                    <motion.div variants={riseReveal} className="min-w-0">
                       <label
                         htmlFor="contact-email"
                         className="block text-sm font-semibold text-[#29272C] mb-2"
@@ -373,14 +391,14 @@ export function ContactSection() {
                         }`}
                       />
                       {errors.email && (
-                        <p id="error-email" className="text-sm font-medium text-[#922940] mt-1.5">
+                        <motion.p initial={prefersReduced ? false : { opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: prefersReduced ? 0 : 0.18 }} id="error-email" className="text-sm font-medium text-[#922940] mt-1.5">
                           {errors.email}
-                        </p>
+                        </motion.p>
                       )}
-                    </div>
-                  </div>
+                    </motion.div>
+                  </motion.div>
 
-                  <div>
+                  <motion.div variants={riseReveal}>
                     <label
                       htmlFor="contact-subject"
                       className="block text-sm font-semibold text-[#29272C] mb-2"
@@ -404,13 +422,13 @@ export function ContactSection() {
                       }`}
                     />
                     {errors.subject && (
-                      <p id="error-subject" className="text-sm font-medium text-[#922940] mt-1.5">
+                      <motion.p initial={prefersReduced ? false : { opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: prefersReduced ? 0 : 0.18 }} id="error-subject" className="text-sm font-medium text-[#922940] mt-1.5">
                         {errors.subject}
-                      </p>
+                      </motion.p>
                     )}
-                  </div>
+                  </motion.div>
 
-                  <div>
+                  <motion.div variants={riseReveal}>
                     <div className="flex items-center justify-between mb-2">
                       <label
                         htmlFor="contact-message"
@@ -439,13 +457,13 @@ export function ContactSection() {
                       }`}
                     />
                     {errors.message && (
-                      <p id="error-message" className="text-sm font-medium text-[#922940] mt-1.5">
+                      <motion.p initial={prefersReduced ? false : { opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: prefersReduced ? 0 : 0.18 }} id="error-message" className="text-sm font-medium text-[#922940] mt-1.5">
                         {errors.message}
-                      </p>
+                      </motion.p>
                     )}
-                  </div>
+                  </motion.div>
 
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+                  <motion.div variants={riseReveal} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
                     <p className="text-sm text-[#4A4650]">
                       {hasConfiguredEmail
                         ? 'Opens your email app with your message ready.'
@@ -458,11 +476,12 @@ export function ContactSection() {
                       <span>Prepare Message</span>
                       <Send className="w-4 h-4 text-[#C9B8F0]" aria-hidden="true" />
                     </button>
-                  </div>
-                </form>
+                  </motion.div>
+                </motion.form>
               )}
+              </AnimatePresence>
             </div>
-          </div>
+          </motion.div>
         </motion.div>
       </div>
     </section>

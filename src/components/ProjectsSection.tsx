@@ -2,7 +2,24 @@ import { useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { ArrowRight, ArrowUpRight, Eye, Trophy } from 'lucide-react';
 import { portfolioConfig, type ProjectItem } from '../config/portfolioData';
+import { portfolioEase, resetPointerSpotlight, trackPointerSpotlight } from '../lib/motion';
 import { SafeImage } from './SafeImage';
+
+const projectListVariants = {
+  hidden: {},
+  visible: {
+    transition: { staggerChildren: 0.1 },
+  },
+};
+
+const projectCardVariants = {
+  hidden: { opacity: 0, clipPath: 'inset(0 0 12% 0)' },
+  visible: {
+    opacity: 1,
+    clipPath: 'inset(0 0 0% 0)',
+    transition: { duration: 0.58, ease: portfolioEase },
+  },
+};
 
 interface ProjectsSectionProps {
   onSelectProject: (project: ProjectItem, initialTab?: 'overview' | 'source') => void;
@@ -51,10 +68,10 @@ export function ProjectsSection({ onSelectProject }: ProjectsSectionProps) {
         {/* Featured Project Lead (NutriTrack) */}
         {featuredProject && (
           <motion.article
-            initial={prefersReduced ? false : { opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={prefersReduced ? false : { opacity: 0, clipPath: 'inset(0 0 12% 0)' }}
+            whileInView={{ opacity: 1, clipPath: 'inset(0 0 0% 0)' }}
             viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.58, ease: portfolioEase }}
             className="mt-10 sm:mt-12 pb-14 border-b border-[#29272C]/14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center"
           >
             <div className="lg:col-span-7 relative pt-2.5 pl-2.5">
@@ -67,15 +84,17 @@ export function ProjectsSection({ onSelectProject }: ProjectsSectionProps) {
                 type="button"
                 onClick={() => onSelectProject(featuredProject, 'overview')}
                 aria-label={`Open details for ${featuredProject.name}`}
-                className="group relative z-10 block w-full rounded-xl overflow-hidden bg-[#FAF8F3] border border-[#29272C]/15 aspect-[1877/907] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#29272C]"
+                onPointerMove={trackPointerSpotlight}
+                onPointerLeave={resetPointerSpotlight}
+                className="motion-spotlight motion-project-media group relative z-10 block w-full rounded-xl overflow-hidden bg-[#FAF8F3] border border-[#29272C]/15 aspect-[1877/907] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#29272C]"
               >
-                <div className="w-full h-full transition-transform duration-500 ease-out group-hover:scale-[1.03]">
+                <div className="w-full h-full">
                   <SafeImage
                     src={featuredProject.image}
                     alt={featuredProject.imageAlt}
                     fallbackTitle={featuredProject.name}
                     fallbackBg={featuredProject.frameBg}
-                    className="w-full h-full object-cover"
+                    className="motion-project-image w-full h-full object-cover"
                   />
                 </div>
               </button>
@@ -155,15 +174,20 @@ export function ProjectsSection({ onSelectProject }: ProjectsSectionProps) {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6">
+            <motion.div
+              variants={projectListVariants}
+              initial={prefersReduced ? false : 'hidden'}
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.1 }}
+              className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6"
+            >
               {additionalProjects.map((project) => (
                 <motion.article
                   key={project.id}
-                  initial={prefersReduced ? false : { opacity: 0, y: 14 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
-                  transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                  className="rounded-xl bg-[#FAF8F3]/85 hover:bg-[#FAF8F3] border border-[#29272C]/12 p-5 sm:p-6 flex flex-col justify-between gap-5 transition-colors"
+                  variants={projectCardVariants}
+                  onPointerMove={trackPointerSpotlight}
+                  onPointerLeave={resetPointerSpotlight}
+                  className="motion-spotlight rounded-xl bg-[#FAF8F3]/85 hover:bg-[#FAF8F3] border border-[#29272C]/12 p-5 sm:p-6 flex flex-col justify-between gap-5 transition-colors"
                 >
                   <div className="space-y-4">
                     <div className="flex items-center justify-between gap-3">
@@ -179,15 +203,17 @@ export function ProjectsSection({ onSelectProject }: ProjectsSectionProps) {
                       type="button"
                       onClick={() => onSelectProject(project, 'overview')}
                       aria-label={`Open details for ${project.name}`}
-                      className="group relative block w-full rounded-lg overflow-hidden bg-[#F1EEE7] border border-[#29272C]/12 aspect-[16/9] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29272C]"
+                      onPointerMove={trackPointerSpotlight}
+                      onPointerLeave={resetPointerSpotlight}
+                      className="motion-project-media group relative block w-full rounded-lg overflow-hidden bg-[#F1EEE7] border border-[#29272C]/12 aspect-[16/9] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29272C]"
                     >
-                      <div className="w-full h-full transition-transform duration-500 ease-out group-hover:scale-[1.03]">
+                      <div className="w-full h-full">
                         <SafeImage
                           src={project.image}
                           alt={project.imageAlt}
                           fallbackTitle={project.name}
                           fallbackBg={project.frameBg}
-                          className="w-full h-full object-cover opacity-90"
+                          className="motion-project-image w-full h-full object-cover opacity-90"
                         />
                       </div>
                     </button>
@@ -240,7 +266,7 @@ export function ProjectsSection({ onSelectProject }: ProjectsSectionProps) {
                   </div>
                 </motion.article>
               ))}
-            </div>
+            </motion.div>
           </div>
         )}
 

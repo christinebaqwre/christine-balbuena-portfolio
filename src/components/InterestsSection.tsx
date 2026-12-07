@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from 'motion/react';
 import { portfolioConfig } from '../config/portfolioData';
+import { portfolioEase, riseReveal, staggerReveal } from '../lib/motion';
 
 export function InterestsSection() {
   const prefersReduced = useReducedMotion();
@@ -13,7 +14,13 @@ export function InterestsSection() {
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           {/* Left Column: Clean Section Intro (No Duplicate Highlight Card) */}
-          <div className="lg:col-span-4 space-y-3">
+          <motion.div
+            initial={prefersReduced ? false : { opacity: 0, x: -12 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.52, ease: portfolioEase }}
+            className="lg:col-span-4 space-y-3"
+          >
             <div className="flex items-center gap-3">
               <span className="font-mono-tabular text-sm font-semibold text-[#4A4650]">
                 05
@@ -29,20 +36,23 @@ export function InterestsSection() {
             <p className="text-base leading-relaxed text-[#29272C] pt-1">
               {portfolioConfig.interests.description}
             </p>
-          </div>
+          </motion.div>
 
           {/* Right Column: Compact 5-Item Ruled List */}
           <motion.ul
-            initial={prefersReduced ? false : { opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            variants={staggerReveal}
+            initial={prefersReduced ? false : 'hidden'}
+            whileInView="visible"
             viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-8 divide-y divide-[#29272C]/14 border-y border-[#29272C]/16"
           >
             {items.map((item) => (
-              <li
+              <motion.li
                 key={item.id}
-                className="py-5 px-3 sm:px-4 rounded-lg hover:bg-[#F1EEE7]/65 transition-colors duration-150 flex items-start gap-4 sm:gap-5"
+                variants={riseReveal}
+                whileHover={prefersReduced ? undefined : { x: 4 }}
+                transition={{ duration: 0.25, ease: portfolioEase }}
+                className="group py-5 px-3 sm:px-4 rounded-lg hover:bg-[#F1EEE7]/65 transition-colors duration-200 flex items-start gap-4 sm:gap-5"
               >
                 <span className="font-mono-tabular text-sm font-semibold text-[#4A4650] pt-1 shrink-0">
                   {item.index}
@@ -60,9 +70,9 @@ export function InterestsSection() {
                 <span
                   aria-hidden="true"
                   style={{ backgroundColor: item.surfaceBg }}
-                  className="w-3.5 h-3.5 rounded-[4px] border border-[#29272C]/25 mt-2 shrink-0"
+                  className="w-3.5 h-3.5 rounded-[4px] border border-[#29272C]/25 mt-2 shrink-0 transition-transform duration-300 group-hover:scale-125"
                 />
-              </li>
+              </motion.li>
             ))}
           </motion.ul>
         </div>

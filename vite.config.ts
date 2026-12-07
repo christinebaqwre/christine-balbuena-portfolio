@@ -4,26 +4,29 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
+const unbundledAssets = [
+  'src/assets/images/project_portfolio_preview_1795617181125.jpg',
+  'src/assets/images/portrait_christine_hero_1795617179979.jpg',
+  'src/assets/images/project_future_preview_1795617181327.jpg',
+  'src/assets/images/project_nutritrack_preview_1795617180502.jpg',
+  'src/assets/images/portrait_christine_about_1795617180434.jpg',
+];
+
 export default defineConfig(() => {
   return {
     plugins: [
       react(),
       tailwindcss(),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
       {
-        name: 'copy-unbundled-src-assets',
+        name: 'emit-unbundled-src-assets',
         apply: 'build',
-        closeBundle(error?: Error): void {
-          if (error) {
-            return;
-          }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
-          const distAssets = path.resolve(distDir, 'src/assets');
-          if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+        generateBundle() {
+          for (const assetPath of unbundledAssets) {
+            this.emitFile({
+              type: 'asset',
+              fileName: assetPath,
+              source: fs.readFileSync(path.resolve(__dirname, assetPath)),
+            });
           }
         },
       },

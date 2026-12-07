@@ -56,13 +56,142 @@
   text-wrap: balance;
 }
 
-/* Subtle paper grain overlay using inline SVG noise */
+/* Use a cached tile instead of rerunning SVG turbulence as sections scroll into view. */
 .bg-paper-grain {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  background-image: url('/paper-grain.png');
+}
+
+.nx-hero .backdrop-blur-md {
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.motion-spotlight {
+  --spotlight-x: 50%;
+  --spotlight-y: 50%;
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  isolation: isolate;
+  transform: perspective(1100px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transform-style: preserve-3d;
+  transition:
+    transform 420ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 420ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 300ms ease;
+}
+
+.motion-spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    360px circle at var(--spotlight-x) var(--spotlight-y),
+    rgb(201 184 240 / 0.24),
+    transparent 74%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+
+.motion-row-light {
+  --spotlight-x: 50%;
+  --spotlight-y: 50%;
+  position: relative;
+  isolation: isolate;
+  transition:
+    background-color 300ms ease,
+    box-shadow 300ms ease;
+}
+
+.motion-row-light::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    280px circle at var(--spotlight-x) var(--spotlight-y),
+    rgb(201 184 240 / 0.2),
+    transparent 76%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms ease;
+}
+
+.motion-project-image {
+  object-position: var(--spotlight-x, 50%) var(--spotlight-y, 50%);
+  transition:
+    transform 680ms cubic-bezier(0.16, 1, 0.3, 1),
+    object-position 680ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.motion-footer-link {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: left calc(100% - 5px);
+  background-size: 0 1px;
+  transition:
+    color 220ms ease,
+    background-size 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .motion-spotlight:hover {
+    transform:
+      perspective(1100px)
+      rotateX(var(--tilt-x))
+      rotateY(var(--tilt-y))
+      translate3d(0, -3px, 0);
+    box-shadow: 0 18px 34px -24px rgb(41 39 44 / 0.32);
+  }
+
+  .motion-spotlight:hover::before,
+  .motion-spotlight:focus-visible::before,
+  .motion-spotlight:focus-within::before {
+    opacity: 1;
+  }
+
+  .motion-row-light:hover {
+    box-shadow: inset 0 0 0 1px rgb(169 148 220 / 0.28);
+  }
+
+  .motion-row-light:hover::before,
+  .motion-row-light:focus-within::before {
+    opacity: 1;
+  }
+
+  .motion-project-media:hover .motion-project-image {
+    transform: scale(1.055);
+  }
+
+  .motion-footer-link:hover,
+  .motion-footer-link:focus-visible {
+    background-size: 100% 1px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .motion-spotlight,
+  .motion-spotlight::before,
+  .motion-row-light,
+  .motion-row-light::before,
+  .motion-project-image,
+  .motion-footer-link {
+    transform: none;
+    transition: none;
+  }
+
+  .motion-spotlight:hover {
+    transform: none;
+  }
+
+  .motion-project-media:hover .motion-project-image {
+    transform: none;
   }
 }

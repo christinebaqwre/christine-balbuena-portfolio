@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, FileText } from 'lucide-react';
 import { portfolioConfig } from '../config/portfolioData';
@@ -14,10 +14,14 @@ export function Navbar({ onOpenResume, navReady = true }: NavbarProps) {
   const [activeId, setActiveId] = useState<string>('hero');
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const scrolledRef = useRef(false);
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 28);
+      const nextScrolled = window.scrollY > 28;
+      if (scrolledRef.current === nextScrolled) return;
+      scrolledRef.current = nextScrolled;
+      setScrolled(nextScrolled);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });

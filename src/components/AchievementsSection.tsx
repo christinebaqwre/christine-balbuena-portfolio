@@ -1,6 +1,23 @@
 import { motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, Trophy } from 'lucide-react';
 import { portfolioConfig, type AchievementItem } from '../config/portfolioData';
+import { portfolioEase, resetPointerSpotlight, trackPointerSpotlight } from '../lib/motion';
+
+const achievementListVariants = {
+  hidden: {},
+  visible: {
+    transition: { staggerChildren: 0.1 },
+  },
+};
+
+const achievementCardVariants = {
+  hidden: { opacity: 0, clipPath: 'inset(0 0 12% 0)' },
+  visible: {
+    opacity: 1,
+    clipPath: 'inset(0 0 0% 0)',
+    transition: { duration: 0.55, ease: portfolioEase },
+  },
+};
 
 interface AchievementsSectionProps {
   onSelectAchievement: (achievement: AchievementItem) => void;
@@ -39,21 +56,24 @@ export function AchievementsSection({ onSelectAchievement }: AchievementsSection
 
         {/* Clean Archival Folio Grid */}
         <motion.div
-          initial={prefersReduced ? false : { opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          variants={achievementListVariants}
+          initial={prefersReduced ? false : 'hidden'}
+          whileInView="visible"
           viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
           className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-10"
         >
           {portfolioConfig.achievements.items.map((item) => {
             if (item.isFeaturedAward) {
               return (
-                <button
+                <motion.button
                   key={item.id}
                   type="button"
                   onClick={() => onSelectAchievement(item)}
+                  variants={achievementCardVariants}
+                  onPointerMove={trackPointerSpotlight}
+                  onPointerLeave={resetPointerSpotlight}
                   style={{ backgroundColor: item.surfaceBg }}
-                  className="md:col-span-2 group text-left rounded-xl border border-[#8A6A24]/35 p-6 sm:p-8 flex flex-col justify-between gap-6 hover:border-[#8A6A24]/65 transition-colors duration-150 cursor-pointer shadow-[0_10px_28px_-20px_rgba(41,39,44,0.22)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29272C]"
+                  className="motion-spotlight md:col-span-2 group text-left rounded-xl border border-[#8A6A24]/35 p-6 sm:p-8 flex flex-col justify-between gap-6 hover:border-[#8A6A24]/65 cursor-pointer shadow-[0_10px_28px_-20px_rgba(41,39,44,0.22)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29272C]"
                 >
                   <div className="w-full flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#8A6A24]/25">
                     <span className="inline-flex items-center gap-2 text-sm font-semibold text-[#5C410C]">
@@ -88,17 +108,20 @@ export function AchievementsSection({ onSelectAchievement }: AchievementsSection
                       />
                     </div>
                   </div>
-                </button>
+                </motion.button>
               );
             }
 
             return (
-              <button
+              <motion.button
                 key={item.id}
                 type="button"
                 onClick={() => onSelectAchievement(item)}
+                variants={achievementCardVariants}
+                onPointerMove={trackPointerSpotlight}
+                onPointerLeave={resetPointerSpotlight}
                 style={{ backgroundColor: item.surfaceBg }}
-                className="group text-left rounded-xl border border-[#29272C]/16 p-6 flex flex-col justify-between min-h-[220px] hover:border-[#29272C]/40 transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29272C]"
+                className="motion-spotlight group text-left rounded-xl border border-[#29272C]/16 p-6 flex flex-col justify-between min-h-[220px] hover:border-[#29272C]/40 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29272C]"
               >
                 <div className="w-full space-y-4">
                   <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#29272C]/12">
@@ -126,7 +149,7 @@ export function AchievementsSection({ onSelectAchievement }: AchievementsSection
                     aria-hidden="true"
                   />
                 </div>
-              </button>
+              </motion.button>
             );
           })}
         </motion.div>

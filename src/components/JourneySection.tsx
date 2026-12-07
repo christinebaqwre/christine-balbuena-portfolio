@@ -1,12 +1,25 @@
+import { useRef } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
+import { useScroll, useSpring } from 'motion/react';
 import { Award, Compass, FolderGit2, GraduationCap } from 'lucide-react';
 import { portfolioConfig, type JourneyEntry } from '../config/portfolioData';
+import { portfolioEase, riseReveal, staggerReveal } from '../lib/motion';
 
 const entryIcons = [Award, GraduationCap, FolderGit2, Compass];
 
 export function JourneySection() {
   const prefersReduced = useReducedMotion();
   const entries = portfolioConfig.journey.entries;
+  const timelineRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: timelineRef,
+    offset: ['start 72%', 'end 38%'],
+  });
+  const timelineProgress = useSpring(scrollYProgress, {
+    stiffness: 100,
+    damping: 30,
+    restDelta: 0.001,
+  });
 
   return (
     <section
@@ -37,13 +50,16 @@ export function JourneySection() {
         </div>
 
         {/* Straight Vertical Timeline (Line & Markers on Left, Cards on Right) */}
-        <motion.div
-          initial={prefersReduced ? false : { opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.1 }}
-          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-12 max-w-4xl"
-        >
+        <div ref={timelineRef} className="relative mt-12 max-w-4xl">
+          <div
+            aria-hidden="true"
+            className="absolute left-[21px] sm:left-[27px] top-0 bottom-0 w-[2px] bg-[#29272C]/12"
+          />
+          <motion.div
+            aria-hidden="true"
+            style={{ scaleY: prefersReduced ? 1 : timelineProgress }}
+            className="absolute left-[21px] sm:left-[27px] top-0 bottom-0 w-[2px] origin-top bg-gradient-to-b from-[#A994DC] via-[#C9B8F0] to-[#C5D2B9]"
+          />
           {entries.map((entry: JourneyEntry, idx: number) => {
             const Icon = entryIcons[idx % entryIcons.length];
             const isLast = idx === entries.length - 1;
@@ -51,16 +67,28 @@ export function JourneySection() {
             const isMinorMilestone = entry.id === 'grade-11-poetry';
 
             return (
-              <div
+              <motion.div
                 key={entry.id}
-                className="grid grid-cols-[44px_minmax(0,1fr)] sm:grid-cols-[56px_minmax(0,1fr)] gap-4 sm:gap-7 items-stretch"
+                initial={prefersReduced ? false : { opacity: 0, y: 14 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.22 }}
+                transition={{
+                  duration: 0.48,
+                  delay: prefersReduced ? 0 : idx * 0.07,
+                  ease: portfolioEase,
+                }}
+                className="relative z-10 grid grid-cols-[44px_minmax(0,1fr)] sm:grid-cols-[56px_minmax(0,1fr)] gap-4 sm:gap-7 items-stretch"
               >
                 {/* Left Vertical Rail + Marker */}
                 <div className="flex flex-col items-center">
-                  <div
+                  <motion.div
                     style={{
                       backgroundColor: isMinorMilestone ? '#FAF8F3' : entry.markerBg,
                     }}
+                    initial={prefersReduced ? false : { scale: 0.88, opacity: 0.72 }}
+                    whileInView={{ scale: 1, opacity: 1 }}
+                    viewport={{ once: true, amount: 0.6 }}
+                    transition={{ duration: 0.42, ease: portfolioEase }}
                     className={`relative z-10 rounded-xl border flex items-center justify-center shrink-0 ${
                       isMinorMilestone
                         ? 'w-9 h-9 border-[#29272C]/14 mt-1.5 opacity-90'
@@ -77,13 +105,7 @@ export function JourneySection() {
                             : 'w-5 h-5 text-[#29272C]'
                       }`}
                     />
-                  </div>
-                  {!isLast && (
-                    <div
-                      aria-hidden="true"
-                      className="w-[2px] flex-1 my-2 bg-[#29272C]/20 min-h-[1.75rem]"
-                    />
-                  )}
+                  </motion.div>
                 </div>
 
                 {/* Right Aligned Milestone Card */}
@@ -92,7 +114,11 @@ export function JourneySection() {
                     isLast ? 'pb-0' : isMinorMilestone ? 'pb-5 sm:pb-6' : 'pb-7 sm:pb-9'
                   } min-w-0`}
                 >
-                  <article
+                  <motion.article
+                    variants={staggerReveal}
+                    initial={prefersReduced ? false : 'hidden'}
+                    whileInView="visible"
+                    viewport={{ once: true, amount: 0.2 }}
                     style={{
                       backgroundColor: isMinorMilestone
                         ? 'rgba(250, 248, 243, 0.72)'
@@ -104,7 +130,8 @@ export function JourneySection() {
                         : 'w-full p-6 sm:p-8 border-[#29272C]/16 shadow-[0_6px_20px_-14px_rgba(41,39,44,0.18)]'
                     }`}
                   >
-                    <div
+                    <motion.div
+                      variants={riseReveal}
                       className={`flex flex-wrap items-center justify-between gap-2 border-b border-[#29272C]/12 ${
                         isMinorMilestone ? 'pb-2.5' : 'pb-3'
                       }`}
@@ -125,9 +152,10 @@ export function JourneySection() {
                       <span className="text-[15px] font-medium text-[#3B3741]">
                         {entry.context}
                       </span>
-                    </div>
+                    </motion.div>
 
-                    <h3
+                    <motion.h3
+                      variants={riseReveal}
                       className={`font-sans-display font-bold text-[#29272C] leading-snug ${
                         isMinorMilestone
                           ? 'text-[17px] sm:text-lg mt-3'
@@ -135,9 +163,10 @@ export function JourneySection() {
                       }`}
                     >
                       {entry.title}
-                    </h3>
+                    </motion.h3>
 
-                    <p
+                    <motion.p
+                      variants={riseReveal}
                       className={`leading-relaxed text-[#29272C] ${
                         isMinorMilestone
                           ? 'text-[15px] mt-1.5'
@@ -145,30 +174,32 @@ export function JourneySection() {
                       }`}
                     >
                       {entry.summary}
-                    </p>
+                    </motion.p>
 
-                    <div
+                    <motion.div
+                      variants={staggerReveal}
                       className={`border-t border-[#29272C]/12 flex flex-wrap gap-2 ${
                         isMinorMilestone ? 'mt-3 pt-3' : 'mt-5 pt-4'
                       }`}
                     >
                       {entry.takeaways.map((tag) => (
-                        <span
+                        <motion.span
                           key={tag}
+                          variants={riseReveal}
                           className={`px-3 py-1 rounded-md border border-[#29272C]/12 text-[15px] font-medium text-[#29272C] ${
                             isMinorMilestone ? 'bg-[#F1EEE7]/85' : 'bg-[#FAF8F3]/85'
                           }`}
                         >
                           {tag}
-                        </span>
+                        </motion.span>
                       ))}
-                    </div>
-                  </article>
+                    </motion.div>
+                  </motion.article>
                 </div>
-              </div>
+              </motion.div>
             );
           })}
-        </motion.div>
+        </div>
       </div>
     </section>
   );

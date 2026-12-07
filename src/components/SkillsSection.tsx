@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { portfolioConfig, type SkillCategory } from '../config/portfolioData';
+import { portfolioEase, resetPointerSpotlight, trackPointerSpotlight } from '../lib/motion';
 
 type FilterType = 'all' | 'code' | 'ml' | 'tools' | 'docs';
 
@@ -82,26 +83,34 @@ export function SkillsSection() {
         </div>
 
         {/* Category Rows with Soft Skill Chips */}
-        <motion.div
-          initial={prefersReduced ? false : { opacity: 0, y: 14 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          className="divide-y divide-[#29272C]/14 border-y border-[#29272C]/16"
-        >
-          {visibleCategories.map((category: SkillCategory) => {
-            const chipBg = SOFT_CHIP_BG[category.id] ?? '#F1EEE7';
-            return (
-              <div
-                key={category.id}
-                className="py-7 sm:py-9 flex flex-col md:grid md:grid-cols-12 gap-4 md:gap-8 md:items-start"
-              >
+        <div className="divide-y divide-[#29272C]/14 border-y border-[#29272C]/16">
+          <AnimatePresence mode="popLayout" initial={false}>
+            {visibleCategories.map((category: SkillCategory, categoryIndex) => {
+              const chipBg = SOFT_CHIP_BG[category.id] ?? '#F1EEE7';
+              return (
+                <motion.div
+                  key={category.id}
+                  layout={!prefersReduced}
+                  initial={prefersReduced ? false : { opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  exit={prefersReduced ? undefined : { opacity: 0, y: -8 }}
+                  viewport={{ once: true, amount: 0.1 }}
+                  transition={{
+                    duration: 0.42,
+                    delay: prefersReduced ? 0 : categoryIndex * 0.045,
+                    ease: portfolioEase,
+                    layout: { duration: 0.3, ease: portfolioEase },
+                  }}
+                  onPointerMove={trackPointerSpotlight}
+                  onPointerLeave={resetPointerSpotlight}
+                  className="motion-row-light group/skill-row -mx-3 rounded-xl px-3 py-7 sm:py-9 flex flex-col md:grid md:grid-cols-12 gap-4 md:gap-8 md:items-start transition-colors duration-300 hover:bg-white/45"
+                >
                 {/* Category Title Column (stacked on top on mobile) */}
                 <div className="md:col-span-4 flex items-start gap-3.5 pt-1">
                   <span
                     aria-hidden="true"
                     style={{ backgroundColor: category.swatchColor }}
-                    className="mt-1.5 w-3.5 h-3.5 rounded-[4px] border border-[#29272C]/25 shrink-0"
+                    className="mt-1.5 w-3.5 h-3.5 rounded-[4px] border border-[#29272C]/25 shrink-0 transition-transform duration-300 group-hover/skill-row:scale-125"
                   />
                   <h3 className="font-sans-display font-bold text-lg sm:text-xl leading-snug text-[#29272C]">
                     {category.title}
@@ -112,20 +121,23 @@ export function SkillsSection() {
                 <div className="md:col-span-8">
                   <ul className="flex flex-wrap items-center gap-2.5 sm:gap-3">
                     {category.items.map((skill) => (
-                      <li
+                      <motion.li
                         key={skill}
                         style={{ backgroundColor: chipBg }}
-                        className="px-4 py-2 rounded-lg border border-[#29272C]/14 text-[15px] sm:text-base font-medium text-[#29272C] shadow-[0_1px_2px_rgba(41,39,44,0.03)]"
+                        whileHover={prefersReduced ? undefined : { y: -2, scale: 1.025 }}
+                        transition={{ duration: 0.2, ease: portfolioEase }}
+                        className="px-4 py-2 rounded-lg border border-[#29272C]/14 text-[15px] sm:text-base font-medium text-[#29272C] shadow-[0_1px_2px_rgba(41,39,44,0.03)] transition-[border-color,box-shadow] duration-200 hover:border-[#A994DC]/65 hover:shadow-sm"
                       >
                         {skill}
-                      </li>
+                      </motion.li>
                     ))}
                   </ul>
                 </div>
-              </div>
-            );
-          })}
-        </motion.div>
+                </motion.div>
+              );
+            })}
+          </AnimatePresence>
+        </div>
       </div>
     </section>
   );
