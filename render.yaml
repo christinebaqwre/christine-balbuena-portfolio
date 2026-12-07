@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: christine-portfolio
+    name: christine-balbuena-portfolio
     runtime: static
     buildCommand: npm install && npm run build
     staticPublishPath: ./dist

@@ -14,6 +14,6 @@ site as a static site.
 
 1. Push this project to a GitHub, GitLab, or Bitbucket repository.
 2. In Render, choose **New +** → **Blueprint** and connect that repository.
-3. Review the `christine-portfolio` service and choose **Apply**.
+3. Review the `christine-balbuena-portfolio` service and choose **Apply**.
 
 Render builds the site with `npm install && npm run build` and publishes `dist`.
