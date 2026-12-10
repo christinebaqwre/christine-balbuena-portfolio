@@ -6,16 +6,16 @@ import { portfolioEase, resetPointerSpotlight, trackPointerSpotlight } from '../
 const achievementListVariants = {
   hidden: {},
   visible: {
-    transition: { staggerChildren: 0.1 },
+    transition: { staggerChildren: 0.05 },
   },
 };
 
 const achievementCardVariants = {
-  hidden: { opacity: 0, clipPath: 'inset(0 0 12% 0)' },
+  hidden: { opacity: 0, y: 12 },
   visible: {
     opacity: 1,
-    clipPath: 'inset(0 0 0% 0)',
-    transition: { duration: 0.55, ease: portfolioEase },
+    y: 0,
+    transition: { duration: 0.38, ease: portfolioEase },
   },
 };
 
@@ -59,7 +59,7 @@ export function AchievementsSection({ onSelectAchievement }: AchievementsSection
           variants={achievementListVariants}
           initial={prefersReduced ? false : 'hidden'}
           whileInView="visible"
-          viewport={{ once: true, amount: 0.15 }}
+          viewport={{ once: false, amount: 0.15 }}
           className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-10"
         >
           {portfolioConfig.achievements.items.map((item) => {

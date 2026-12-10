@@ -6,18 +6,18 @@ export const staggerReveal = {
   hidden: {},
   visible: {
     transition: {
-      delayChildren: 0.04,
-      staggerChildren: 0.08,
+      delayChildren: 0.02,
+      staggerChildren: 0.045,
     },
   },
 };
 
 export const riseReveal = {
-  hidden: { opacity: 0, y: 16 },
+  hidden: { opacity: 0, y: 12 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.52, ease: portfolioEase },
+    transition: { duration: 0.38, ease: portfolioEase },
   },
 };
 

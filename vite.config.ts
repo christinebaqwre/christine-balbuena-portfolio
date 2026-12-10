@@ -6,7 +6,7 @@ import {defineConfig} from 'vite';
 
 const unbundledAssets = [
   'src/assets/images/project_portfolio_preview_1795617181125.jpg',
-  'src/assets/images/portrait_christine_hero_1795617179979.jpg',
+  'src/assets/images/portrait_christine_hero_20261207.jpg',
   'src/assets/images/project_future_preview_1795617181327.jpg',
   'src/assets/images/project_nutritrack_preview_1795617180502.jpg',
   'src/assets/images/portrait_christine_about_1795617180434.jpg',

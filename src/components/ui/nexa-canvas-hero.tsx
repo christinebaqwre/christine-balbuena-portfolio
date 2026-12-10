@@ -671,6 +671,7 @@ const CanvasGrid = ({ store }: { store: PointerStore }) => {
     let smoothX = -9999;
     let smoothY = -9999;
     let pointerInside = false;
+    let onScreen = true;
     let auraAlpha = 0;
     let lastMoveAt = 0;
 
@@ -782,7 +783,7 @@ const CanvasGrid = ({ store }: { store: PointerStore }) => {
     };
 
     const light = (clientX: number, clientY: number) => {
-      if (reducedMotion.current) return;
+      if (!onScreen || reducedMotion.current) return;
 
       const { cell: size, reach } = options.current;
       const rect = canvas.getBoundingClientRect();
@@ -836,8 +837,26 @@ const CanvasGrid = ({ store }: { store: PointerStore }) => {
       if (!event.relatedTarget) handleLeave();
     };
 
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      if (onScreen) return;
+
+      pointerInside = false;
+      cells.clear();
+      auraAlpha = 0;
+      smoothX = -9999;
+      smoothY = -9999;
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+    });
+
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
+    visibilityObserver.observe(canvas);
     resize();
 
     const unsubscribe = store.subscribe((sample) => light(sample.x, sample.y));
@@ -846,6 +865,7 @@ const CanvasGrid = ({ store }: { store: PointerStore }) => {
 
     return () => {
       observer.disconnect();
+      visibilityObserver.disconnect();
       unsubscribe();
       document.documentElement.removeEventListener('pointerout', handleDocOut);
       window.removeEventListener('blur', handleLeave);
@@ -1458,13 +1478,17 @@ interface CounterProps {
 
 const Counter = ({ value, delay, reduce }: CounterProps) => {
   const ref = useRef<HTMLSpanElement | null>(null);
-  const seen = useInView(ref, { once: true, amount: 0.6 });
+  const seen = useInView(ref, { once: false, amount: 0.6 });
   const count = useMotionValue(reduce ? (parseStat(value)?.target ?? 0) : 0);
   const text = useTransform(count, (latest) => formatStat(value, latest));
   const target = parseStat(value)?.target ?? 0;
 
   useEffect(() => {
-    if (!seen || reduce) return;
+    if (reduce) return;
+    if (!seen) {
+      count.set(0);
+      return;
+    }
     const controls = animate(count, target, { duration: 1.6, delay, ease: EASE });
     return () => controls.stop();
   }, [seen, reduce, count, target, delay]);
@@ -1790,8 +1814,10 @@ const Hero = ({
   const name = firstLine.charAt(0).toUpperCase() + firstLine.slice(1).toLowerCase();
 
   useEffect(() => {
-    const handlePointerMove = (event: PointerEvent) =>
+    const handlePointerMove = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return;
       store.set({ x: event.clientX, y: event.clientY, t: event.timeStamp });
+    };
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     return () => window.removeEventListener('pointermove', handlePointerMove);
   }, [store]);
@@ -1819,12 +1845,15 @@ const Hero = ({
               </m.div>
 
               {subtitle && (
-                <m.p
-                  {...rise(0.4, reduce)}
-                  className='mt-4 border-t border-foreground/15 pt-3.5 max-w-[34rem] text-sm font-semibold tracking-[0.06em] uppercase text-[#4A4650]'
-                >
-                  {subtitle}
-                </m.p>
+                <m.div {...rise(0.4, reduce)} className='mt-4 max-w-[34rem]'>
+                  <span
+                    aria-hidden='true'
+                    className='mb-3 block h-1 w-16 rounded-full bg-[#A994DC]'
+                  />
+                  <p className='text-sm font-semibold tracking-[0.06em] uppercase text-[#4A4650]'>
+                    {subtitle}
+                  </p>
+                </m.div>
               )}
 
               {description && (

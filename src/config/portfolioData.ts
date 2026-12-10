@@ -79,8 +79,8 @@ export const portfolioConfig = {
     heroDescription:
       'Information Systems student who builds web apps with Django and machine learning.',
     locationNote: 'BS Information Systems · Richwell Colleges, Incorporated',
-    heroPortrait: '/src/assets/images/portrait_christine_hero_1795617179979.jpg',
-    heroPortraitAlt: 'Portrait of Christine SP. Balbuena in a warm cream blazer',
+    heroPortrait: '/src/assets/images/portrait_christine_hero_20261207.jpg',
+    heroPortraitAlt: 'Christine SP. Balbuena in a black blazer, standing in front of a red car outdoors',
     aboutPhoto: '/src/assets/images/portrait_christine_about_1795617180434.jpg',
     aboutPhotoAlt: 'Study desk with notebook and laptop',
   },
@@ -111,7 +111,7 @@ export const portfolioConfig = {
     paragraphs: [
       'I am a fourth-year Bachelor of Science in Information Systems student at Richwell Colleges, Incorporated, with an interest in technology and computer-related fields.',
       'I enjoy exploring different areas of technology, learning how digital systems work, and developing practical technical skills. Through academic projects, I have gained experience in web development, backend and frontend development, database management, machine learning integration, software testing, and system deployment.',
-      'One of my major academic experiences is NutriTrack, an AI-assisted nutrition monitoring and growth prediction system developed for a community health center. The system has been deployed and officially turned over to its client.',
+      'One of my major academic experiences is NutriTrack, an AI-assisted nutrition monitoring and growth prediction system developed for a community health center. It was recognized as Best Project during the Final Colloquium, then deployed and officially turned over to the client.',
       'I am continuously learning and looking forward to gaining more practical experience in the Information Technology field.',
     ],
     facts: [
@@ -544,30 +544,32 @@ export const portfolioConfig = {
     heading: 'Let’s connect.',
     description:
       'Open to learning opportunities, academic collaboration, and entry-level IT experience. Send a note anytime.',
-    email: 'Add your email address',
+    email: 'christinebalbuena0427@gmail.com',
     details: [
       {
         id: 'contact-number',
         label: 'Contact Number',
-        value: 'Add your contact number (Editable placeholder)',
+        value: '09483453414',
         isPlaceholder: true,
       },
       {
         id: 'location',
         label: 'Location',
-        value: 'Add your city or province (Editable placeholder)',
+        value: 'Plaridel, Bulacan, Philippines',
         isPlaceholder: true,
       },
       {
         id: 'linkedin',
         label: 'LinkedIn Profile',
-        value: 'Add your LinkedIn profile URL (Editable placeholder)',
+        value: 'linkedin.com/in/christine-balbuena-88a864431',
+        href: 'https://www.linkedin.com/in/christine-balbuena-88a864431',
         isPlaceholder: true,
       },
       {
         id: 'github',
         label: 'GitHub Profile',
-        value: 'Add your GitHub profile URL (Editable placeholder)',
+        value: 'github.com/christinebaqwre',
+        href: 'https://github.com/christinebaqwre',
         isPlaceholder: true,
       },
     ] as ContactDetailItem[],

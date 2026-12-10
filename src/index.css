@@ -61,6 +61,95 @@
   background-image: url('/paper-grain.png');
 }
 
+@keyframes skill-filter-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.skill-filter-track {
+  display: flex;
+  width: max-content;
+  animation: skill-filter-marquee 26s linear infinite;
+}
+
+.skill-filter-set {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.5rem;
+  padding-right: 0.5rem;
+}
+
+.skill-filter-marquee:hover .skill-filter-track,
+.skill-filter-marquee:focus-within .skill-filter-track,
+.skill-filter-marquee:active .skill-filter-track {
+  animation-play-state: paused;
+}
+
+.skill-filter-button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition:
+    color 220ms ease,
+    background-color 220ms ease,
+    box-shadow 320ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.skill-filter-button::before {
+  content: "";
+  position: absolute;
+  top: -40%;
+  bottom: -40%;
+  left: -50%;
+  width: 38%;
+  background: linear-gradient(
+    105deg,
+    transparent 15%,
+    rgb(255 255 255 / 0.08) 30%,
+    rgb(201 184 240 / 0.48) 52%,
+    rgb(255 255 255 / 0.14) 68%,
+    transparent 85%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transform: skewX(-18deg);
+  transition:
+    transform 560ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 180ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .skill-filter-button:not(.is-selected):hover {
+    color: #29272c;
+    background-color: #faf8f3;
+    box-shadow:
+      0 8px 18px -10px rgb(169 148 220 / 0.9),
+      0 0 0 1px rgb(169 148 220 / 0.38);
+    transform: translateY(-2px) scale(1.035);
+  }
+
+  .skill-filter-button.is-selected:hover {
+    background-color: #3a3740;
+    box-shadow:
+      0 8px 18px -10px rgb(41 39 44 / 0.6),
+      0 0 0 1px rgb(201 184 240 / 0.48);
+    transform: translateY(-2px) scale(1.035);
+  }
+}
+
+.skill-filter-button:hover::before,
+.skill-filter-button:focus-visible::before {
+  opacity: 1;
+  transform: translateX(395%) skewX(-18deg);
+}
+
+.skill-filter-button:active {
+  transform: scale(0.98);
+}
+
 .nx-hero .backdrop-blur-md {
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
@@ -175,6 +264,33 @@
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .skill-filter-marquee {
+    overflow-x: auto;
+  }
+
+  .skill-filter-track {
+    animation: none;
+    transform: none;
+  }
+
+  .skill-filter-copy {
+    display: none;
+  }
+
+  .skill-filter-button,
+  .skill-filter-button::before {
+    transition: none;
+  }
+
+  .skill-filter-button::before {
+    display: none;
+  }
+
+  .skill-filter-button:hover,
+  .skill-filter-button:active {
+    transform: none;
   }
 
   .motion-spotlight,

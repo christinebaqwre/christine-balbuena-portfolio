@@ -8,16 +8,16 @@ import { SafeImage } from './SafeImage';
 const projectListVariants = {
   hidden: {},
   visible: {
-    transition: { staggerChildren: 0.1 },
+    transition: { staggerChildren: 0.06 },
   },
 };
 
 const projectCardVariants = {
-  hidden: { opacity: 0, clipPath: 'inset(0 0 12% 0)' },
+  hidden: { opacity: 0, y: 12 },
   visible: {
     opacity: 1,
-    clipPath: 'inset(0 0 0% 0)',
-    transition: { duration: 0.58, ease: portfolioEase },
+    y: 0,
+    transition: { duration: 0.38, ease: portfolioEase },
   },
 };
 
@@ -68,10 +68,10 @@ export function ProjectsSection({ onSelectProject }: ProjectsSectionProps) {
         {/* Featured Project Lead (NutriTrack) */}
         {featuredProject && (
           <motion.article
-            initial={prefersReduced ? false : { opacity: 0, clipPath: 'inset(0 0 12% 0)' }}
-            whileInView={{ opacity: 1, clipPath: 'inset(0 0 0% 0)' }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.58, ease: portfolioEase }}
+            initial={prefersReduced ? false : { opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: false, amount: 0.15 }}
+            transition={{ duration: 0.38, ease: portfolioEase }}
             className="mt-10 sm:mt-12 pb-14 border-b border-[#29272C]/14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center"
           >
             <div className="lg:col-span-7 relative pt-2.5 pl-2.5">
@@ -178,7 +178,7 @@ export function ProjectsSection({ onSelectProject }: ProjectsSectionProps) {
               variants={projectListVariants}
               initial={prefersReduced ? false : 'hidden'}
               whileInView="visible"
-              viewport={{ once: true, amount: 0.1 }}
+              viewport={{ once: false, amount: 0.1 }}
               className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6"
             >
               {additionalProjects.map((project) => (
@@ -274,7 +274,7 @@ export function ProjectsSection({ onSelectProject }: ProjectsSectionProps) {
         <motion.div
           initial={prefersReduced ? false : { opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
+          viewport={{ once: false, amount: 0.2 }}
           transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
           className="mt-14 rounded-2xl bg-[#FAF8F3] border border-[#29272C]/15 p-6 sm:p-8 lg:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-xs"
         >

@@ -5,11 +5,10 @@ import { portfolioConfig } from '../config/portfolioData';
 import { BrandLogo } from './BrandLogo';
 
 interface NavbarProps {
-  onOpenResume: () => void;
   navReady?: boolean;
 }
 
-export function Navbar({ onOpenResume, navReady = true }: NavbarProps) {
+export function Navbar({ navReady = true }: NavbarProps) {
   const prefersReduced = useReducedMotion();
   const [activeId, setActiveId] = useState<string>('hero');
   const [scrolled, setScrolled] = useState(false);
@@ -34,16 +33,21 @@ export function Navbar({ onOpenResume, navReady = true }: NavbarProps) {
     );
     const observer = new IntersectionObserver(
       (entries) => {
+        const activationLine = window.innerHeight * 0.35;
         const visibleEntries = entries
           .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+          .sort((a, b) => {
+            const aCenter = a.boundingClientRect.top + a.boundingClientRect.height / 2;
+            const bCenter = b.boundingClientRect.top + b.boundingClientRect.height / 2;
+            return Math.abs(aCenter - activationLine) - Math.abs(bCenter - activationLine);
+          });
         if (visibleEntries.length > 0) {
           setActiveId(visibleEntries[0].target.id);
         }
       },
       {
         rootMargin: '-25% 0px -55% 0px',
-        threshold: [0.1, 0.25, 0.5],
+        threshold: 0,
       },
     );
 
@@ -176,14 +180,15 @@ export function Navbar({ onOpenResume, navReady = true }: NavbarProps) {
               navReady ? 'pointer-events-auto' : 'pointer-events-none'
             }`}
           >
-            <button
-              type="button"
-              onClick={onOpenResume}
+            <a
+              href="/Christine_Balbuena_CV.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
               className="hidden lg:inline-flex items-center gap-2 px-4 min-h-[44px] py-2.5 text-sm font-semibold text-[#FAF8F3] bg-[#29272C] hover:bg-[#3B3740] rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29272C]"
             >
               <FileText className="w-4 h-4 text-[#C9B8F0]" aria-hidden="true" />
               <span>Resume</span>
-            </button>
+            </a>
 
             <button
               type="button"
@@ -249,17 +254,18 @@ export function Navbar({ onOpenResume, navReady = true }: NavbarProps) {
                   {portfolioConfig.identity.name}
                 </p>
                 <p className="text-sm text-[#4A4650] mt-1">{portfolioConfig.identity.role}</p>
-                <button
-                  type="button"
+                <a
+                  href="/Christine_Balbuena_CV.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   onClick={() => {
                     setMobileOpen(false);
-                    onOpenResume();
                   }}
                   className="mt-4 w-full min-h-[48px] py-3 px-4 rounded-xl bg-[#29272C] text-[#FAF8F3] text-base font-semibold flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29272C]"
                 >
                   <FileText className="w-4 h-4 text-[#C9B8F0]" aria-hidden="true" />
-                  <span>View Resume Overview</span>
-                </button>
+                  <span>View Resume PDF</span>
+                </a>
               </div>
             </div>
           </motion.div>

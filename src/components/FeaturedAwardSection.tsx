@@ -8,16 +8,15 @@ interface FeaturedAwardSectionProps {
 }
 
 const awardCardVariants = {
-  hidden: { opacity: 0, y: 22, scale: 0.985 },
+  hidden: { opacity: 0, y: 14 },
   visible: {
     opacity: 1,
     y: 0,
-    scale: 1,
     transition: {
-      duration: 0.62,
+      duration: 0.42,
       ease: portfolioEase,
-      delayChildren: 0.08,
-      staggerChildren: 0.1,
+      delayChildren: 0.04,
+      staggerChildren: 0.045,
     },
   },
 };
@@ -26,28 +25,27 @@ const awardStaggerVariants = {
   hidden: {},
   visible: {
     transition: {
-      delayChildren: 0.05,
-      staggerChildren: 0.08,
+      delayChildren: 0.02,
+      staggerChildren: 0.035,
     },
   },
 };
 
 const awardItemVariants = {
-  hidden: { opacity: 0, y: 12 },
+  hidden: { opacity: 0, y: 8 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.46, ease: portfolioEase },
+    transition: { duration: 0.32, ease: portfolioEase },
   },
 };
 
 const awardSealVariants = {
-  hidden: { opacity: 0, scale: 0.82, rotate: -8 },
+  hidden: { opacity: 0, scale: 0.94 },
   visible: {
     opacity: 1,
     scale: 1,
-    rotate: 0,
-    transition: { duration: 0.68, delay: 0.06, ease: portfolioEase },
+    transition: { duration: 0.38, delay: 0.04, ease: portfolioEase },
   },
 };
 
@@ -110,7 +108,6 @@ export function FeaturedAwardSection({ onViewProject }: FeaturedAwardSectionProp
   const staggerVariants = prefersReduced ? staticVariants : awardStaggerVariants;
   const itemVariants = prefersReduced ? staticVariants : awardItemVariants;
   const sealVariants = prefersReduced ? staticVariants : awardSealVariants;
-
   return (
     <section
       id="featured-recognition"
@@ -122,22 +119,22 @@ export function FeaturedAwardSection({ onViewProject }: FeaturedAwardSectionProp
           variants={cardVariants}
           initial={prefersReduced ? false : 'hidden'}
           whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
+          viewport={{ once: false, amount: 0.2 }}
           className="relative rounded-2xl border border-[#8A6A24]/30 bg-linear-to-br from-[#FBF7EB] via-[#FAF8F3] to-[#F3EDE0] p-6 sm:p-8 lg:p-11 shadow-[0_18px_48px_-32px_rgba(41,39,44,0.22)]"
         >
           {/* Subtle architectural corner marks */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -top-1 -left-1 w-3.5 h-3.5 border-t-2 border-l-2 border-[#8A6A24]/65 rounded-tl-xs"
+            className="pointer-events-none absolute -top-1 -left-1 z-20 w-3.5 h-3.5 border-t-2 border-l-2 border-[#8A6A24]/65 rounded-tl-xs"
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-1 -right-1 w-3.5 h-3.5 border-r-2 border-b-2 border-[#8A6A24]/65 rounded-br-xs"
+            className="pointer-events-none absolute -bottom-1 -right-1 z-20 w-3.5 h-3.5 border-r-2 border-b-2 border-[#8A6A24]/65 rounded-br-xs"
           />
 
           <motion.div
             variants={staggerVariants}
-            className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center"
+            className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center"
           >
             {/* Primary Award Typography & Project Connection */}
             <motion.div variants={staggerVariants} className="lg:col-span-8 space-y-5">

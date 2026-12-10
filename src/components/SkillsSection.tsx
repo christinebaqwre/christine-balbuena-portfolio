@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { portfolioConfig, type SkillCategory } from '../config/portfolioData';
 import { portfolioEase, resetPointerSpotlight, trackPointerSpotlight } from '../lib/motion';
 
 type FilterType = 'all' | 'code' | 'ml' | 'tools' | 'docs';
+type CategoryFilter = Exclude<FilterType, 'all'>;
 
 const SOFT_CHIP_BG: Record<string, string> = {
   programming: '#F1ECF9',
@@ -19,18 +20,30 @@ const SOFT_CHIP_BG: Record<string, string> = {
 export function SkillsSection() {
   const prefersReduced = useReducedMotion();
   const [filter, setFilter] = useState<FilterType>('all');
+  const marqueeTrackRef = useRef<HTMLDivElement>(null);
 
   const visibleCategories = portfolioConfig.skills.categories.filter((cat) =>
     filter === 'all' ? true : cat.group === filter,
   );
 
-  const filterButtons: { id: FilterType; label: string }[] = [
-    { id: 'all', label: 'All' },
+  const filterButtons: { id: CategoryFilter; label: string }[] = [
     { id: 'code', label: 'Web, Mobile & Database' },
     { id: 'ml', label: 'ML & Data' },
     { id: 'docs', label: 'Documentation & Design' },
     { id: 'tools', label: 'Tools & Deployment' },
   ];
+
+  const handleFilterClick = (id: CategoryFilter) => {
+    if (filter === id) {
+      setFilter('all');
+      marqueeTrackRef.current?.getAnimations().forEach((animation) => {
+        animation.currentTime = 0;
+      });
+      return;
+    }
+
+    setFilter(id);
+  };
 
   return (
     <section
@@ -55,30 +68,51 @@ export function SkillsSection() {
             </h2>
           </div>
 
-          <div
-            role="tablist"
-            aria-label="Filter skills by category"
-            className="flex flex-wrap items-center gap-2 p-1.5 rounded-xl bg-[#F1EEE7] border border-[#29272C]/14 self-start lg:self-auto"
-          >
-            {filterButtons.map((btn) => {
-              const active = filter === btn.id;
-              return (
-                <button
-                  key={btn.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setFilter(btn.id)}
-                  className={`min-h-[44px] px-4 sm:px-5 py-2.5 rounded-lg text-sm sm:text-[15px] font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29272C] ${
-                    active
-                      ? 'bg-[#29272C] text-[#FAF8F3] shadow-xs'
-                      : 'text-[#4A4650] hover:text-[#29272C] hover:bg-[#FAF8F3]/80'
-                  }`}
-                >
-                  {btn.label}
-                </button>
-              );
-            })}
+          <div className="skill-filter-marquee w-full min-w-0 max-w-full overflow-hidden rounded-xl border border-[#29272C]/14 bg-[#F1EEE7] p-1.5 lg:w-auto">
+            <div ref={marqueeTrackRef} className="skill-filter-track">
+              <div
+                role="group"
+                aria-label="Filter skills by category"
+                className="skill-filter-set"
+              >
+                {filterButtons.map((btn) => {
+                  const active = filter === btn.id;
+                  return (
+                    <button
+                      key={btn.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => handleFilterClick(btn.id)}
+                      className={`skill-filter-button min-h-[44px] px-3 sm:px-4 py-2.5 rounded-lg text-sm sm:text-[15px] font-semibold whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29272C] ${
+                        active
+                          ? 'is-selected bg-[#29272C] text-[#FAF8F3] shadow-xs'
+                          : 'text-[#4A4650]'
+                      }`}
+                    >
+                      <span className="relative z-10">{btn.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div aria-hidden="true" className="skill-filter-set skill-filter-copy">
+                {filterButtons.map((btn) => (
+                  <button
+                    key={btn.id}
+                    type="button"
+                    tabIndex={-1}
+                    onClick={() => handleFilterClick(btn.id)}
+                    className={`skill-filter-button min-h-[44px] px-3 sm:px-4 py-2.5 rounded-lg text-sm sm:text-[15px] font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
+                      filter === btn.id
+                        ? 'is-selected bg-[#29272C] text-[#FAF8F3] shadow-xs'
+                        : 'text-[#4A4650]'
+                    }`}
+                  >
+                    <span className="relative z-10">{btn.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
 
@@ -94,10 +128,10 @@ export function SkillsSection() {
                   initial={prefersReduced ? false : { opacity: 0, y: 12 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   exit={prefersReduced ? undefined : { opacity: 0, y: -8 }}
-                  viewport={{ once: true, amount: 0.1 }}
+                  viewport={{ once: false, amount: 0.1 }}
                   transition={{
-                    duration: 0.42,
-                    delay: prefersReduced ? 0 : categoryIndex * 0.045,
+                    duration: 0.34,
+                    delay: prefersReduced ? 0 : categoryIndex * 0.025,
                     ease: portfolioEase,
                     layout: { duration: 0.3, ease: portfolioEase },
                   }}

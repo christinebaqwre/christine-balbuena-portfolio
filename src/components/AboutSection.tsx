@@ -11,10 +11,11 @@ const imageRevealVariants = {
 };
 
 const imageMaskVariants = {
-  hidden: { clipPath: 'inset(0 100% 0 0)' },
+  hidden: { opacity: 0, x: -12 },
   visible: {
-    clipPath: 'inset(0 0% 0 0)',
-    transition: { duration: 0.9, ease: portfolioEase },
+    opacity: 1,
+    x: 0,
+    transition: { duration: 0.45, ease: portfolioEase },
   },
 };
 
@@ -42,7 +43,7 @@ export function AboutSection() {
             variants={staggerReveal}
             initial={prefersReduced ? false : 'hidden'}
             whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={{ once: false, amount: 0.2 }}
             className="lg:col-span-5 space-y-4"
           >
             <motion.div variants={riseReveal} className="flex items-center gap-3">
@@ -94,7 +95,7 @@ export function AboutSection() {
             variants={staggerReveal}
             initial={prefersReduced ? false : 'hidden'}
             whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={{ once: false, amount: 0.2 }}
             className="lg:col-span-7 space-y-8 lg:pt-8"
           >
             <motion.h2 variants={riseReveal} className="font-sans-display font-extrabold text-[clamp(1.85rem,3.2vw,2.75rem)] leading-[1.12] tracking-tight text-[#29272C] text-balance">

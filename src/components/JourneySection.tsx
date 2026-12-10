@@ -71,7 +71,7 @@ export function JourneySection() {
                 key={entry.id}
                 initial={prefersReduced ? false : { opacity: 0, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.22 }}
+                viewport={{ once: false, amount: 0.22 }}
                 transition={{
                   duration: 0.48,
                   delay: prefersReduced ? 0 : idx * 0.07,

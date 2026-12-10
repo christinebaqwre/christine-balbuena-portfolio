@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
-import { Award, Code2, ExternalLink, Printer, Trophy, X } from 'lucide-react';
+import { Award, Code2, ExternalLink, Trophy, X } from 'lucide-react';
 import {
   portfolioConfig,
   type AchievementItem,
@@ -201,7 +201,6 @@ export function ProjectModal({ project, initialTab, onClose }: ProjectModalProps
     </AnimatePresence>
   );
 }
-
 interface AchievementModalProps {
   achievement: AchievementItem | null;
   onClose: () => void;
@@ -294,127 +293,6 @@ export function AchievementModal({ achievement, onClose }: AchievementModalProps
                   </li>
                 ))}
               </ul>
-            </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
-}
-
-interface ResumeModalProps {
-  open: boolean;
-  onClose: () => void;
-  onGoToContact: () => void;
-}
-
-export function ResumeModal({ open, onClose, onGoToContact }: ResumeModalProps) {
-  const prefersReduced = useReducedMotion();
-
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
-
-  return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="resume-modal-title"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          onClick={onClose}
-          className="fixed inset-0 z-[80] bg-[#29272C]/55 backdrop-blur-sm p-4 sm:p-6 flex items-center justify-center overflow-y-auto"
-        >
-          <motion.div
-            initial={prefersReduced ? false : { opacity: 0, scale: 0.96, y: 16 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={prefersReduced ? undefined : { opacity: 0, scale: 0.96, y: 12 }}
-            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-xl bg-[#FAF8F3] border border-[#29272C]/15 shadow-2xl"
-          >
-            <div className="sticky top-0 bg-[#FAF8F3]/95 backdrop-blur-md px-6 sm:px-8 py-3.5 border-b border-[#29272C]/12 flex items-center justify-between">
-              <span className="text-sm font-semibold uppercase tracking-wider text-[#4A4650]">
-                Portfolio Resume Summary
-              </span>
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Close resume preview"
-                className="w-11 h-11 rounded-xl bg-[#F1EEE7] hover:bg-[#E9C6CD]/60 border border-[#29272C]/15 flex items-center justify-center text-[#29272C] cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29272C]"
-              >
-                <X className="w-5 h-5" aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="p-6 sm:p-8 space-y-6">
-              <div className="pb-5 border-b border-[#29272C]/12">
-                <h3
-                  id="resume-modal-title"
-                  className="font-sans-display font-extrabold text-2xl sm:text-3xl text-[#29272C]"
-                >
-                  {portfolioConfig.identity.name}
-                </h3>
-                <p className="font-editorial italic text-lg text-[#4A4650] mt-1">
-                  {portfolioConfig.identity.role}
-                </p>
-              </div>
-
-              <div className="space-y-3">
-                <h4 className="text-sm font-semibold uppercase tracking-wider text-[#4A4650]">
-                  Profile Summary
-                </h4>
-                <p className="text-base leading-relaxed text-[#29272C]">
-                  {portfolioConfig.about.paragraphs[0]} {portfolioConfig.about.paragraphs[1]}
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="p-4 sm:p-5 rounded-2xl bg-[#F1EEE7] border border-[#29272C]/12">
-                  <p className="text-sm font-semibold text-[#4A4650] mb-2">Core Technologies</p>
-                  <p className="text-base font-medium text-[#29272C] leading-relaxed">
-                    Python · JavaScript · Java · Dart · HTML · CSS · React · Flutter · Bootstrap · Django · DRF · PostgreSQL · Supabase · Firebase · Scikit-learn · Git · NetBeans
-                  </p>
-                </div>
-                <div className="p-4 sm:p-5 rounded-2xl bg-[#C5D2B9]/55 border border-[#29272C]/12">
-                  <p className="text-sm font-semibold text-[#3B3741] mb-2">Featured Capstone</p>
-                  <p className="text-base font-bold text-[#29272C]">NutriTrack</p>
-                  <p className="text-base text-[#29272C] mt-1 leading-relaxed">
-                    AI-assisted web and mobile (APK) nutrition monitoring and growth prediction system deployed and turned over to a community health center.
-                  </p>
-                </div>
-              </div>
-
-              <div className="pt-4 border-t border-[#29272C]/12 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-3">
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#F1EEE7] hover:bg-[#C9B8F0]/40 border border-[#29272C]/20 text-sm sm:text-[15px] font-semibold text-[#29272C] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29272C]"
-                >
-                  <Printer className="w-4 h-4" aria-hidden="true" />
-                  <span>Print Summary</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    onClose();
-                    onGoToContact();
-                  }}
-                  className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#29272C] hover:bg-[#3A3740] text-sm sm:text-[15px] font-semibold text-[#FAF8F3] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29272C]"
-                >
-                  <span>Request Full CV via Contact</span>
-                </button>
-              </div>
             </div>
           </motion.div>
         </motion.div>

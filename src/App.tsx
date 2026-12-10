@@ -22,7 +22,6 @@ import { Footer } from './components/Footer';
 import {
   AchievementModal,
   ProjectModal,
-  ResumeModal,
 } from './components/PortfolioModals';
 
 export default function App() {
@@ -30,7 +29,6 @@ export default function App() {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [projectTab, setProjectTab] = useState<'overview' | 'source'>('overview');
   const [selectedAchievement, setSelectedAchievement] = useState<AchievementItem | null>(null);
-  const [resumeOpen, setResumeOpen] = useState(false);
 
   useEffect(() => {
     const prefersReduced =
@@ -74,13 +72,6 @@ export default function App() {
     setSelectedProject(project);
   };
 
-  const handleJumpToContact = () => {
-    const el = document.getElementById('contact');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
-
   const isIntroBlocking = introPhase === 'intro';
 
   return (
@@ -90,7 +81,6 @@ export default function App() {
           <IntroSequence phase={introPhase} />
           <ScrollProgress />
           <Navbar
-            onOpenResume={() => setResumeOpen(true)}
             navReady={introPhase === 'done'}
           />
 
@@ -125,11 +115,6 @@ export default function App() {
             onClose={() => setSelectedAchievement(null)}
           />
 
-          <ResumeModal
-            open={resumeOpen}
-            onClose={() => setResumeOpen(false)}
-            onGoToContact={handleJumpToContact}
-          />
         </div>
       </LayoutGroup>
     </MotionConfig>

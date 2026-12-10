@@ -132,7 +132,7 @@ export function ContactSection() {
           variants={staggerReveal}
           initial={prefersReduced ? false : 'hidden'}
           whileInView="visible"
-          viewport={{ once: true, amount: 0.15 }}
+          viewport={{ once: false, amount: 0.15 }}
           className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start"
         >
           {/* Left Column: Direct Invitation & Links */}

@@ -5,6 +5,7 @@ import { portfolioEase } from '../lib/motion';
 
 export function Footer() {
   const prefersReduced = useReducedMotion();
+  const contactLinks = portfolioConfig.contact.details.filter((detail) => detail.href);
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
@@ -30,11 +31,11 @@ export function Footer() {
       <motion.div
         initial={prefersReduced ? false : { opacity: 0, y: 14 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.18 }}
+        viewport={{ once: false, amount: 0.18 }}
         transition={{ duration: 0.55, ease: portfolioEase }}
-        className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-14 md:py-16"
+        className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-8 md:py-10"
       >
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 pb-10 border-b border-[#FAF8F3]/15">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-[#FAF8F3]/15">
           <div className="space-y-2">
             <p className="text-sm font-semibold tracking-[0.1em] uppercase text-[#C9B8F0]">
               {portfolioConfig.identity.role}
@@ -60,8 +61,11 @@ export function Footer() {
           </motion.button>
         </div>
 
-        <div className="pt-8 grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-center">
-          <nav aria-label="Footer navigation" className="md:col-span-6 flex flex-wrap gap-x-5 gap-y-2">
+        <div className="pt-5 grid grid-cols-1 md:grid-cols-12 gap-x-6 gap-y-3 md:gap-8 items-center">
+          <nav
+            aria-label="Footer navigation"
+            className={`${contactLinks.length ? 'md:col-span-7' : 'md:col-span-9'} flex flex-wrap gap-x-4 gap-y-1`}
+          >
             {portfolioConfig.navigation.map((item) => (
               <a
                 key={item.id}
@@ -77,10 +81,9 @@ export function Footer() {
             ))}
           </nav>
 
-          <div className="md:col-span-3 flex flex-wrap gap-x-5 gap-y-2">
-            {portfolioConfig.contact.details
-              .filter((detail) => detail.href)
-              .map((detail) => (
+          {contactLinks.length > 0 && (
+            <div className="md:col-span-2 flex flex-wrap gap-x-4 gap-y-1">
+              {contactLinks.map((detail) => (
                 <a
                   key={detail.id}
                   href={detail.href}
@@ -92,20 +95,8 @@ export function Footer() {
                   <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                 </a>
               ))}
-            {portfolioConfig.contact.details.every((detail) => !detail.href) && (
-              <a
-                href="#contact"
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollToSection('contact');
-                }}
-                className="motion-footer-link inline-flex items-center gap-1.5 min-h-[44px] px-1 text-sm sm:text-base text-[#FAF8F3]/90 hover:text-[#C5D2B9] whitespace-nowrap rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5D2B9]"
-              >
-                <span>Contact Details</span>
-                <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-              </a>
-            )}
-          </div>
+            </div>
+          )}
 
           <p className="md:col-span-3 md:text-right text-sm text-[#E5E0EB]">
             © {new Date().getFullYear()} Christine SP. Balbuena
